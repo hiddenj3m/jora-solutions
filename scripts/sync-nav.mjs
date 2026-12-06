@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Rewrites the header nav, footer "Pages" links, header/drawer CTA, and
-// (on index.html only) the hardcoded mobile drawer nav across every page,
-// from one canonical source in this file. Re-run after any nav change
-// instead of hand-editing each page.
+// Rewrites the header nav, footer "Pages" links, header/drawer/footer CTA,
+// the stylesheet/script cache-buster, the shared enquiry dialog (on pages
+// with a data-enquiry trigger), and (on index.html only) the hardcoded
+// mobile drawer nav across every page, from one canonical source in this
+// file. Re-run after any nav or funnel change instead of hand-editing pages.
 //
 // Usage: node scripts/sync-nav.mjs [--dry-run]
 
@@ -45,7 +46,7 @@ function desktopNavInner(p) {
   return `
       <a data-page-link="home" href="${p}index.html">Home</a>
       <div class="nav-dropdown">
-        <a class="nav-dropdown-toggle" data-page-link="services" href="${p}services.html" aria-haspopup="true">Solutions</a>
+        <a class="nav-dropdown-toggle" data-page-link="services" href="${p}services.html">Solutions</a>
         <div class="nav-dropdown-panel nav-dropdown-panel-grouped" aria-label="Solutions">
           <div class="nav-dropdown-group">
             <p class="nav-dropdown-group-title">Business Systems</p>
@@ -61,16 +62,16 @@ function desktopNavInner(p) {
           <div class="nav-dropdown-group">
             <p class="nav-dropdown-group-title">Marketing &amp; Growth</p>
             <a data-page-link="seo" href="${p}seo.html">SEO</a>
-            <a data-page-link="services" href="${p}meta-ads.html">Meta Ads</a>
+            <a data-page-link="meta-ads" href="${p}meta-ads.html">Meta Ads</a>
             <a data-page-link="content" href="${p}content.html">Content Marketing</a>
           </div>
         </div>
       </div>
-      <a data-page-link="it-support" href="${p}contact.html">IT Support</a>
+      <a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a>
       <a data-page-link="results" href="${p}results.html">Our Work</a>
       <a data-page-link="about" href="${p}about.html">About</a>
       <div class="nav-dropdown">
-        <a class="nav-dropdown-toggle" data-page-link="blog" href="${p}blog/" aria-haspopup="true">Insights</a>
+        <a class="nav-dropdown-toggle" data-page-link="blog" href="${p}blog/">Insights</a>
         <div class="nav-dropdown-panel" aria-label="Insights">
           <a data-page-link="blog" href="${p}blog/">Blog</a>
           <a data-page-link="tools" href="${p}tools/">Tools</a>
@@ -86,14 +87,14 @@ function desktopNavInner(p) {
           <a href="${p}tools/lead-leakage/">Lead Leakage Calculator</a>
           <a href="${p}tools/customer-ltv/">Customer LTV Calculator</a>
           <a href="${p}tools/support-ticket-cost/">Support Ticket Cost Calculator</a>
-          <a data-page-link="services" href="${p}website-seo-audit.html">Free Website Audit</a>
+          <a data-page-link="audit" href="${p}website-seo-audit.html">Free Website Audit</a>
         </div>
       </div>
     `;
 }
 
 function footerPagesInner(p) {
-  return `<h3>Pages</h3><a data-page-link="home" href="${p}index.html">Home</a><a data-page-link="services" href="${p}services.html">Solutions</a><a data-page-link="it-support" href="${p}contact.html">IT Support</a><a data-page-link="business-systems" href="${p}business-systems.html">Business Systems</a><a data-page-link="web" href="${p}web-design.html">Web Design</a><a data-page-link="ecommerce" href="${p}ecommerce-systems.html">Ecommerce Systems</a><a data-page-link="crm" href="${p}crm-integrations.html">CRM &amp; Integrations</a><a data-page-link="seo" href="${p}seo.html">SEO</a><a data-page-link="results" href="${p}results.html">Our Work</a><a data-page-link="about" href="${p}about.html">About</a><a data-page-link="blog" href="${p}blog/">Blog</a><a data-page-link="tools" href="${p}tools/">Tools</a><a data-page-link="contact" href="${p}contact.html">Contact</a><a data-page-link="privacy" href="${p}privacy-policy.html">Privacy Policy</a>`;
+  return `<h3>Pages</h3><a data-page-link="home" href="${p}index.html">Home</a><a data-page-link="services" href="${p}services.html">Solutions</a><a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a><a data-page-link="business-systems" href="${p}business-systems.html">Business Systems</a><a data-page-link="web" href="${p}web-design.html">Web Design</a><a data-page-link="ecommerce" href="${p}ecommerce-systems.html">Ecommerce Systems</a><a data-page-link="crm" href="${p}crm-integrations.html">CRM &amp; Integrations</a><a data-page-link="conversion" href="${p}conversion.html">Conversion</a><a data-page-link="seo" href="${p}seo.html">SEO</a><a data-page-link="meta-ads" href="${p}meta-ads.html">Meta Ads</a><a data-page-link="content" href="${p}content.html">Content Marketing</a><a data-page-link="results" href="${p}results.html">Our Work</a><a data-page-link="about" href="${p}about.html">About</a><a data-page-link="blog" href="${p}blog/">Blog</a><a data-page-link="tools" href="${p}tools/">Tools</a><a data-page-link="contact" href="${p}contact.html">Contact</a><a data-page-link="privacy" href="${p}privacy-policy.html">Privacy Policy</a>`;
 }
 
 // Flat list for index.html's hardcoded mobile drawer (mirrors what
@@ -103,17 +104,21 @@ function drawerNavInner(p) {
   return `
         <a data-page-link="home" href="${p}index.html">Home</a>
         <a data-page-link="services" href="${p}services.html">Solutions</a>
+        <p class="mobile-drawer-label">Business Systems</p>
         <a data-page-link="business-systems" href="${p}business-systems.html">Business Systems</a>
         <a data-page-link="crm" href="${p}crm-integrations.html">CRM &amp; Integrations</a>
+        <p class="mobile-drawer-label">Websites &amp; Ecommerce</p>
         <a data-page-link="web" href="${p}web-design.html">Web Design</a>
         <a data-page-link="ecommerce" href="${p}ecommerce-systems.html">Ecommerce Systems</a>
         <a data-page-link="conversion" href="${p}conversion.html">Conversion &amp; Landing Pages</a>
+        <p class="mobile-drawer-label">Marketing &amp; Growth</p>
         <a data-page-link="seo" href="${p}seo.html">SEO</a>
-        <a data-page-link="services" href="${p}meta-ads.html">Meta Ads</a>
+        <a data-page-link="meta-ads" href="${p}meta-ads.html">Meta Ads</a>
         <a data-page-link="content" href="${p}content.html">Content Marketing</a>
-        <a data-page-link="it-support" href="${p}contact.html">IT Support</a>
+        <a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a>
         <a data-page-link="results" href="${p}results.html">Our Work</a>
         <a data-page-link="about" href="${p}about.html">About</a>
+        <p class="mobile-drawer-label">Insights</p>
         <a data-page-link="blog" href="${p}blog/">Blog</a>
         <a data-page-link="tools" href="${p}tools/">Tools</a>
         <a href="${p}tools/ad-profit-command-centre/">Ad Profit Command Centre</a>
@@ -128,11 +133,91 @@ function drawerNavInner(p) {
         <a href="${p}tools/lead-leakage/">Lead Leakage Calculator</a>
         <a href="${p}tools/customer-ltv/">Customer LTV Calculator</a>
         <a href="${p}tools/support-ticket-cost/">Support Ticket Cost Calculator</a>
-        <a data-page-link="services" href="${p}website-seo-audit.html">Free Website Audit</a>
+        <a data-page-link="audit" href="${p}website-seo-audit.html">Free Website Audit</a>
       `;
 }
 
 const NAV_CTA_LABEL = "Request a free tech review";
+// Bump this whenever styles.css / script.js / index3.* change.
+const ASSET_VERSION = "funnel-20261206";
+
+const CONTEXT_FIELDS = ["source_page", "service_interest", "cta_id", "proof_id",
+  "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "referrer"];
+
+const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+const NEXT_STEPS = [
+  "We read your message, and look at your website if you shared one.",
+  "We reply with the most useful next step.",
+  "If there is a project worth doing, we agree scope and price before any paid work starts."
+];
+
+function nextStepsList(indent) {
+  const items = NEXT_STEPS.map((text, i) => `${indent}  <li><span class="next-step-num" aria-hidden="true">${i + 1}</span><span>${text}</span></li>`).join("\n");
+  return `${indent}<ol class="next-steps" aria-label="What happens next">\n${items}\n${indent}</ol>`;
+}
+
+// One canonical service-aware enquiry dialog. script.js fills the title,
+// hidden service and full-form link from the trigger's data-enquiry value.
+// It is static HTML so Netlify registers the "enquiry" form at deploy time.
+function enquiryDialog(p, relPath) {
+  const i = "          ";
+  const hidden = CONTEXT_FIELDS.map((name) => `${i}<input type="hidden" name="${name}" value="${name === "source_page" ? "/" + relPath.replace(/\.html$/, "").replace(/(^|\/)index$/, "$1") : ""}">`).join("\n");
+  return `<!-- enquiry-dialog:start (generated by scripts/sync-nav.mjs) -->
+  <dialog class="jora-dialog enquiry-dialog" id="enquiryDialog" aria-labelledby="enquiryDialogTitle">
+    <div class="jora-dialog-panel">
+      <button type="button" class="jora-dialog-close" data-dialog-close aria-label="Close">${CLOSE_ICON}</button>
+      <p class="eyebrow">Quick question</p>
+      <h2 class="jora-dialog-title" id="enquiryDialogTitle" data-enquiry-title>Send us a quick message</h2>
+      <p class="jora-dialog-lead">Three fields, then it is with Josh and Rahul. They will reply with the most useful next step.</p>
+      <form name="enquiry" method="POST" action="${p}thank-you.html" data-netlify="true" netlify-honeypot="bot-field" class="lead-form lead-form--compact" data-jora-form="enquiry" novalidate>
+          <input type="hidden" name="form-name" value="enquiry">
+          <p class="form-honeypot" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <input type="hidden" name="service" value="not-sure">
+${hidden}
+        <div class="lead-form-body" data-form-body>
+          <div class="form-summary" data-form-summary role="alert" tabindex="-1" hidden></div>
+          <p class="visually-hidden" data-form-status role="status" aria-live="polite"></p>
+          <div class="field">
+            <label for="enquiry-name">Your name</label>
+            <input id="enquiry-name" name="name" type="text" autocomplete="name" required data-error-required="Please tell us your name.">
+          </div>
+          <div class="field">
+            <label for="enquiry-email">Email address</label>
+            <input id="enquiry-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" required data-error-required="Please enter your email address so we can reply." data-error-format="That email address does not look right. Check it follows the pattern name@company.co.uk.">
+          </div>
+          <div class="field">
+            <label for="enquiry-message">Your message</label>
+            <p class="field-hint" id="enquiry-message-hint" data-service-hint>A few lines is plenty: what you want to improve and what is in the way.</p>
+            <textarea id="enquiry-message" name="message" rows="4" required aria-describedby="enquiry-message-hint" data-error-required="Please add a short message so we know where to start."></textarea>
+          </div>
+          <div class="lead-form-submit">
+            <button class="primary-cta lead-submit" type="submit" data-busy-label="Sending..."><span data-btn-label>Send message</span><span aria-hidden="true">&rarr;</span></button>
+            <p class="privacy-form-note">We only use these details to reply. Read the <a href="${p}privacy-policy.html">Privacy Policy</a>.</p>
+          </div>
+          <p class="enquiry-full-form">Need to give more detail? <a class="inline-link" href="${p}contact.html" data-enquiry-full-form>Use the full contact form</a></p>
+          <div class="form-failure" data-form-failure role="alert" hidden>
+            <p class="form-failure-title">Your message did not send.</p>
+            <p>Nothing you typed has been lost. It is usually a brief connection problem, so please try again. If it keeps failing, use the standard form instead: it sends the same details and reloads the page.</p>
+            <div class="form-failure-actions">
+              <button type="button" class="secondary-cta" data-retry>Try again</button>
+              <button type="button" class="text-button" data-native-submit>Send with the standard form</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-success" data-form-success tabindex="-1" hidden>
+          <p class="form-success-kicker">Message sent</p>
+          <h3 class="form-success-title">Thanks. We have your message.</h3>
+          <p>We will reply to <strong data-success-email>your email address</strong> about <span data-success-service>your enquiry</span>.</p>
+${nextStepsList("          ")}
+          <p class="form-success-links"><a class="secondary-cta" href="${p}results.html">See our work</a><button type="button" class="text-button" data-dialog-close>Close</button></p>
+        </div>
+      </form>
+    </div>
+  </dialog>
+  <!-- enquiry-dialog:end -->`;
+}
+const BANNER_LABEL = "Local SEO for UK service businesses";
 
 let changedCount = 0;
 
@@ -159,8 +244,36 @@ for (const relPath of files) {
   // 3. Header / drawer CTA button(s) — every `.nav-cta` anchor on the page.
   // Points at business-tech-review.html now that page exists (Phase 2).
   out = out.replace(
-    /<a class="nav-cta" href="[^"]*">[^<]*<\/a>/g,
-    `<a class="nav-cta" href="${p}business-tech-review.html">${NAV_CTA_LABEL}</a>`
+    /<a class="nav-cta"[^>]*>[^<]*<\/a>/g,
+    `<a class="nav-cta" href="${p}business-tech-review.html" data-cta="nav-cta">${NAV_CTA_LABEL}</a>`
+  );
+
+  // 3a. Footer CTA under the brand blurb, matching the header CTA.
+  out = out.replace(
+    /(<a class="brand footer-brand"(?:(?!<\/a>)[\s\S])*<\/a>\s*<p>(?:(?!<\/p>)[\s\S])*<\/p>)(\s*<a class="footer-cta"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)?/,
+    (_m, lead) => `${lead}<a class="footer-cta" href="${p}business-tech-review.html" data-cta="footer-cta">${NAV_CTA_LABEL} <span aria-hidden="true">&rarr;</span></a>`
+  );
+
+  // 3c. Cache-buster on the shared stylesheet/scripts.
+  out = out.replace(
+    /((?:styles|script|index3)\.(?:css|js))\?v=[^"']*/g,
+    `$1?v=${ASSET_VERSION}`
+  );
+
+  // 3d. Shared enquiry dialog: present on every page that has a
+  // data-enquiry trigger, removed from pages that no longer do.
+  const withoutDialog = out.replace(/\s*<!-- enquiry-dialog:start[\s\S]*?<!-- enquiry-dialog:end -->/, "");
+  if (/data-enquiry="/.test(withoutDialog)) {
+    out = withoutDialog.replace(/(\s*)(<footer class="site-footer">)/, (_m, ws, footer) => `\n\n  ${enquiryDialog(p, relPath)}\n\n  ${footer}`);
+  } else {
+    out = withoutDialog;
+  }
+
+  // 3b. Top banner: plain statement instead of a ranking promise, and a real
+  // arrow glyph rather than a typed "->".
+  out = out.replace(
+    /<a class="top-rank-banner" href="[^"]*">[\s\S]*?<\/a>/,
+    `<a class="top-rank-banner" href="${p}seo.html"><span>${BANNER_LABEL}</span><span aria-hidden="true">&rarr;</span></a>`
   );
 
   // 4. index.html only: hardcoded mobile drawer nav.

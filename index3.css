@@ -25,13 +25,8 @@ body.index3-page main {
   white-space: nowrap;
   vertical-align: -0.045em;
   overflow: visible;
-  background-image: linear-gradient(120deg, #6f4dff 0%, #4258ff 42%, #8f52ff 72%, #3551ff 100%);
-  background-size: 220% 100%;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: drop-shadow(0 0 20px rgba(89, 96, 255, 0.18));
-  animation: index3Aurora 9s linear infinite;
+  /* Solid brand blue: the old animated purple gradient read as a stock AI look. */
+  color: var(--cyan);
 }
 
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -1392,8 +1387,7 @@ body.index3-page > .hero-audit-entry {
 }
 
 [data-theme="light"] .index3-aurora-text {
-  background-image: linear-gradient(120deg, #005f99 0%, #2253d8 42%, #7b2fcf 72%, #004f91 100%);
-  filter: drop-shadow(0 0 16px rgba(37, 99, 235, 0.14));
+  color: var(--blue);
 }
 
 [data-theme="light"] .index3-page .hero.growth-active .index3-hero-video {
@@ -1976,4 +1970,25 @@ body.index3-page > .hero-audit-entry {
   .index3-aurora-text {
     animation: none;
   }
+}
+
+/* Dec 2026 editorial pass */
+.index3-aurora-text { white-space: normal; }
+
+.index3-results-proof .proof-copy h2 {
+  max-width: 16ch;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.02;
+}
+
+.index3-results-proof .proof-ledger-wrap { align-self: center; }
+
+.index3-jora-scene .section-actions { justify-content: center; }
+
+.index3-faq .faq-list {
+  max-width: 1180px;
+}
+
+.index3-faq .faq-item {
+  max-width: 52rem;
 }
