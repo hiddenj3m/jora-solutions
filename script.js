@@ -118,7 +118,7 @@
         <nav class="mobile-drawer-nav" aria-label="Mobile"></nav>
         <div class="mobile-drawer-actions">
           <button class="theme-toggle mobile-drawer-theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-toggle-track" aria-hidden="true"><span></span></span><span class="theme-toggle-text">Dark</span></button>
-          <a class="nav-cta" href="${headerCtaHref}" data-cta="drawer-cta">${headerCtaLabel}</a>
+          <a class="nav-cta" href="${headerCtaHref}" data-cta="drawer-cta" data-review-open>${headerCtaLabel}</a>
         </div>
       </aside>
     `;
@@ -1467,6 +1467,134 @@
     });
   }
 
+  // ---- Growth quiz dialog (header / drawer / footer CTA) ----------------
+  // Same five questions and six stages as jora_business_lead_funnel.html.
+  // The first "No" fixes the stage and jumps to the result + contact step.
+
+  const QUIZ_STAGES = [
+    { name: "Idea / Pre-launch", label: "Validate the problem", text: "You are still shaping the offer, testing the problem, or preparing the first route to market.", focus: ["Validate demand", "Clarify the offer", "Talk to target buyers"] },
+    { name: "Early traction", label: "Prove repeatable demand", text: "You have some customers, but the offer, message, or acquisition path is not repeatable yet.", focus: ["Sharpen messaging", "Improve first conversions", "Build simple follow-up"] },
+    { name: "Growth", label: "Make growth predictable", text: "There is demand, but revenue depends too much on inconsistent channels, manual effort, or weak tracking.", focus: ["Improve conversion", "Track lead quality", "Reduce wasted activity"] },
+    { name: "Scaling", label: "Increase controlled volume", text: "Growth is working, but the team, process, channels, or unit economics are starting to limit scale.", focus: ["Expand channels", "Protect unit economics", "Build capacity"] },
+    { name: "Optimising", label: "Compound efficiency", text: "The business is scaling well and now needs better leverage, attribution, retention, and profitability.", focus: ["Automate the funnel", "Improve LTV", "Compound authority"] },
+    { name: "Leading", label: "Extend category advantage", text: "You have a strong, scalable business and the priority is extending market position without losing quality.", focus: ["Build leadership", "Innovate carefully", "Invest in long-term value"] }
+  ];
+  // Stage assigned when the answer to that question is "No".
+  const QUIZ_QUESTIONS = [
+    { id: "selling", noStage: 0 },
+    { id: "customers", noStage: 1 },
+    { id: "repeatable", noStage: 2 },
+    { id: "systems", noStage: 3 },
+    { id: "profit", noStage: 4 }
+  ];
+
+  function setupReviewQuiz() {
+    const dialog = document.getElementById("reviewDialog");
+    if (!dialog) return;
+    initDialog(dialog);
+    const form = dialog.querySelector("form[data-jora-form]");
+    const controller = initLeadForm(form);
+    const steps = Array.from(form.querySelectorAll("[data-form-step]"));
+    const resultIndex = QUIZ_QUESTIONS.length;
+    const progress = form.querySelector("[data-form-progress]");
+    const stageInput = form.querySelector('[name="stage"]');
+    const stageNameInput = form.querySelector('[name="stage_name"]');
+    const answersInput = form.querySelector('[name="quiz_answers"]');
+    let answers = {};
+    let path = [];
+
+    function stageFor() {
+      const missed = QUIZ_QUESTIONS.find((q) => answers[q.id] === "no");
+      return missed ? missed.noStage : QUIZ_STAGES.length - 1;
+    }
+
+    function renderResult() {
+      const index = stageFor();
+      const stage = QUIZ_STAGES[index];
+      const result = form.querySelector("[data-quiz-result]");
+      result.querySelector("[data-quiz-stage]").textContent = `Stage ${index} \u00b7 ${stage.name}`;
+      result.querySelector("[data-quiz-label]").textContent = stage.label;
+      result.querySelector("[data-quiz-text]").textContent = stage.text;
+      const list = result.querySelector("[data-quiz-focus]");
+      list.innerHTML = "";
+      stage.focus.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+      stageInput.value = String(index);
+      stageNameInput.value = `${stage.name}: ${stage.label}`;
+      const answered = [];
+      for (const q of QUIZ_QUESTIONS) {
+        if (!answers[q.id]) break;
+        answered.push(`${q.id}:${answers[q.id]}`);
+        if (answers[q.id] === "no") break;
+      }
+      answersInput.value = answered.join(",");
+    }
+
+    function go(index) {
+      controller.showStep(index, true);
+      if (index < resultIndex) {
+        window.requestAnimationFrame(() => steps[index].querySelector("[data-quiz-answer]")?.focus({ preventScroll: true }));
+      }
+    }
+
+    function resetQuiz() {
+      controller.reset();
+      answers = {};
+      path = [];
+      form.querySelectorAll("[data-quiz-answer]").forEach((button) => button.setAttribute("aria-pressed", "false"));
+    }
+
+    form.addEventListener("jora:step", (event) => {
+      const index = event.detail.index;
+      const label = progress?.querySelector("[data-progress-label]");
+      const bar = progress?.querySelector("[data-progress-bar]");
+      if (label) label.textContent = index < resultIndex ? `Question ${index + 1} of ${resultIndex}` : "Last step";
+      if (bar) bar.style.setProperty("--progress", `${index < resultIndex ? ((index + 1) / (resultIndex + 1)) * 100 : 100}%`);
+    });
+
+    controller.showStep(0, false);
+
+    form.addEventListener("click", (event) => {
+      const answer = event.target.closest?.("[data-quiz-answer]");
+      if (answer) {
+        const step = answer.closest("[data-quiz-q]");
+        const id = step.dataset.quizQ;
+        const index = steps.indexOf(step);
+        answers[id] = answer.dataset.quizAnswer;
+        step.querySelectorAll("[data-quiz-answer]").forEach((button) => button.setAttribute("aria-pressed", String(button === answer)));
+        track("quiz_answer", { question: id, answer: answers[id] });
+        path.push(index);
+        const last = index === resultIndex - 1;
+        const next = answers[id] === "no" || last ? resultIndex : index + 1;
+        if (next === resultIndex) renderResult();
+        go(next);
+        return;
+      }
+      if (event.target.closest?.("[data-quiz-back]")) {
+        go(path.length ? path.pop() : 0);
+      }
+    });
+
+    form.addEventListener("jora:form-success", () => {
+      track("quiz_complete", { stage: stageInput.value });
+    });
+
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest?.("[data-review-open]");
+      if (!trigger || event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
+      event.preventDefault();
+      document.querySelector(".mobile-drawer-shell:not([hidden]) .mobile-drawer-overlay")?.click();
+      if (controller.isDone()) resetQuiz();
+      form.dataset.ctaId = trigger.dataset.cta || "review";
+      openDialog(dialog, trigger);
+      track("modal_open", { modal: "review", cta_id: form.dataset.ctaId });
+    });
+  }
+
   // ---- Audit flow: corner teaser + 2-step dialog ------------------------
 
   function isAuditSuppressed() {
@@ -1670,6 +1798,7 @@
       setupContactServiceField(form);
     });
     setupEnquiryDialog();
+    setupReviewQuiz();
     setupAudit();
     setupStoryDialog();
     setupThankYou();

@@ -8388,3 +8388,93 @@ html.dialog-open.has-scrollbar { scrollbar-gutter: stable; }
   .office-service-grid { grid-template-columns: 1fr; }
   .page-hero-copy .breadcrumb ol { justify-content: center; }
 }
+
+/* ---- Growth quiz dialog (nav CTA) ---------------------------------------- */
+.review-dialog .jora-dialog-lead { font-size: 0.95rem; }
+.review-dialog .quiz-step { gap: 0.9rem; }
+.quiz-question {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.quiz-hint { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.quiz-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.quiz-answer {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 5.5rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+.quiz-answer strong { font-size: 1.15rem; }
+.quiz-answer span { color: var(--muted); font-size: 0.86rem; }
+.quiz-answer:hover,
+.quiz-answer:focus-visible,
+.quiz-answer[aria-pressed="true"] { border-color: var(--cyan); }
+.quiz-answer[aria-pressed="true"] { background: color-mix(in srgb, var(--cyan) 12%, var(--surface-raised)); }
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-answer:hover { transform: translateY(-2px); }
+}
+.quiz-nav { display: flex; }
+.quiz-result {
+  display: grid;
+  gap: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  background: var(--surface-raised);
+}
+.quiz-result p { margin: 0; }
+.quiz-stage-badge { color: var(--cyan); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.quiz-stage-label { font-size: 1.2rem; font-weight: 780; letter-spacing: -0.02em; }
+.quiz-stage-text { color: var(--muted); font-size: 0.93rem; }
+.quiz-focus { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.1rem; padding: 0; list-style: none; }
+.quiz-focus li { border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.82rem; font-weight: 700; }
+.quiz-send { margin: 0.2rem 0 0; font-weight: 750; }
+@media (max-width: 420px) {
+  .quiz-answers { grid-template-columns: 1fr; }
+  .quiz-answer { min-height: 4.5rem; }
+}
+
+/* ---- More enquiries page ------------------------------------------------- */
+.more-hero-inner { display: grid; gap: clamp(1.5rem, 4vw, 2.5rem); position: relative; }
+.growth-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.growth-choice {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.4rem;
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.growth-choice h2 { margin: 0; font-size: clamp(1.25rem, 2.6vw, 1.55rem); line-height: 1.15; letter-spacing: -0.03em; }
+.growth-choice p { margin: 0; color: var(--muted); }
+.growth-choice-kicker { color: var(--cyan); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.growth-choice-go { margin-top: 0.4rem; font-weight: 750; }
+.growth-choice:hover, .growth-choice:focus-visible { border-color: var(--cyan); }
+@media (prefers-reduced-motion: no-preference) { .growth-choice:hover { transform: translateY(-3px); } }
+.table-scroll { overflow-x: auto; margin-top: 1.25rem; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+.compare-table th, .compare-table td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.compare-table thead th { color: var(--muted); font-size: 0.85rem; font-weight: 800; }
+.compare-table tbody th { font-weight: 750; }
+@media (max-width: 560px) { .compare-table { font-size: 0.88rem; } .compare-table th, .compare-table td { padding: 0.65rem 0.5rem; } }
+.more-route { scroll-margin-top: 6rem; }
+.more-note { margin: 0.5rem 0 0; max-width: 46rem; font-size: 1.05rem; }
+a.glass-card { color: inherit; text-decoration: none; display: block; }
+@media (max-width: 860px) { .growth-choices { grid-template-columns: 1fr; } }
