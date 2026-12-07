@@ -15,8 +15,9 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DRY_RUN = process.argv.includes("--dry-run");
 
 // Files intentionally excluded: 2026_brand_report.html is a meta-refresh
-// stub with no header/footer at all.
-const EXCLUDE = new Set(["2026_brand_report.html"]);
+// stub with no header/footer at all; index-draft.html is a frozen draft
+// that must not be rewritten.
+const EXCLUDE = new Set(["2026_brand_report.html", "index-draft.html"]);
 
 function findHtmlFiles(dir, base = "") {
   const out = [];
@@ -41,6 +42,19 @@ function prefixFor(relPath) {
 }
 
 // ---- Canonical nav content (uses {{P}} as the root-relative prefix) ----
+
+// Office tech section (hub + four service pages), listed under IT Support.
+const OFFICE_TECH = [
+  ["office-tech", "office-tech-solutions.html", "Office Tech Solutions"],
+  ["meeting-rooms", "meeting-room-equipment-installation.html", "Meeting Room Equipment"],
+  ["kiosks", "kiosk-installation.html", "Kiosk Installation"],
+  ["sign-in-tablets", "sign-in-tablets.html", "Sign-in Tablets"],
+  ["it-outsourcing", "office-it-outsourcing.html", "Office IT Outsourcing"]
+];
+
+function officeTechLinks(p, indent) {
+  return OFFICE_TECH.map(([id, href, label]) => `${indent}<a data-page-link="${id}" href="${p}${href}">${label}</a>`).join("\n");
+}
 
 function desktopNavInner(p) {
   return `
@@ -67,7 +81,14 @@ function desktopNavInner(p) {
           </div>
         </div>
       </div>
-      <a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a>
+      <div class="nav-dropdown">
+        <a class="nav-dropdown-toggle" data-page-link="it-support" href="${p}business-it-support.html">IT Support</a>
+        <div class="nav-dropdown-panel" aria-label="IT Support">
+          <a data-page-link="it-support" href="${p}business-it-support.html">Business IT Support</a>
+          <p class="nav-dropdown-group-title">Office Tech</p>
+${officeTechLinks(p, "          ")}
+        </div>
+      </div>
       <a data-page-link="results" href="${p}results.html">Our Work</a>
       <a data-page-link="about" href="${p}about.html">About</a>
       <div class="nav-dropdown">
@@ -94,7 +115,7 @@ function desktopNavInner(p) {
 }
 
 function footerPagesInner(p) {
-  return `<h3>Pages</h3><a data-page-link="home" href="${p}index.html">Home</a><a data-page-link="services" href="${p}services.html">Solutions</a><a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a><a data-page-link="business-systems" href="${p}business-systems.html">Business Systems</a><a data-page-link="web" href="${p}web-design.html">Web Design</a><a data-page-link="ecommerce" href="${p}ecommerce-systems.html">Ecommerce Systems</a><a data-page-link="crm" href="${p}crm-integrations.html">CRM &amp; Integrations</a><a data-page-link="conversion" href="${p}conversion.html">Conversion</a><a data-page-link="seo" href="${p}seo.html">SEO</a><a data-page-link="meta-ads" href="${p}meta-ads.html">Meta Ads</a><a data-page-link="content" href="${p}content.html">Content Marketing</a><a data-page-link="results" href="${p}results.html">Our Work</a><a data-page-link="about" href="${p}about.html">About</a><a data-page-link="blog" href="${p}blog/">Blog</a><a data-page-link="tools" href="${p}tools/">Tools</a><a data-page-link="contact" href="${p}contact.html">Contact</a><a data-page-link="privacy" href="${p}privacy-policy.html">Privacy Policy</a>`;
+  return `<h3>Pages</h3><a data-page-link="home" href="${p}index.html">Home</a><a data-page-link="services" href="${p}services.html">Solutions</a><a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a><a data-page-link="office-tech" href="${p}office-tech-solutions.html">Office Tech</a><a data-page-link="business-systems" href="${p}business-systems.html">Business Systems</a><a data-page-link="web" href="${p}web-design.html">Web Design</a><a data-page-link="ecommerce" href="${p}ecommerce-systems.html">Ecommerce Systems</a><a data-page-link="crm" href="${p}crm-integrations.html">CRM &amp; Integrations</a><a data-page-link="conversion" href="${p}conversion.html">Conversion</a><a data-page-link="seo" href="${p}seo.html">SEO</a><a data-page-link="meta-ads" href="${p}meta-ads.html">Meta Ads</a><a data-page-link="content" href="${p}content.html">Content Marketing</a><a data-page-link="results" href="${p}results.html">Our Work</a><a data-page-link="about" href="${p}about.html">About</a><a data-page-link="blog" href="${p}blog/">Blog</a><a data-page-link="tools" href="${p}tools/">Tools</a><a data-page-link="contact" href="${p}contact.html">Contact</a><a data-page-link="privacy" href="${p}privacy-policy.html">Privacy Policy</a>`;
 }
 
 // Flat list for index.html's hardcoded mobile drawer (mirrors what
@@ -115,7 +136,10 @@ function drawerNavInner(p) {
         <a data-page-link="seo" href="${p}seo.html">SEO</a>
         <a data-page-link="meta-ads" href="${p}meta-ads.html">Meta Ads</a>
         <a data-page-link="content" href="${p}content.html">Content Marketing</a>
-        <a data-page-link="it-support" href="${p}business-it-support.html">IT Support</a>
+        <p class="mobile-drawer-label">IT Support</p>
+        <a data-page-link="it-support" href="${p}business-it-support.html">Business IT Support</a>
+        <p class="mobile-drawer-label">Office Tech</p>
+${officeTechLinks(p, "        ")}
         <a data-page-link="results" href="${p}results.html">Our Work</a>
         <a data-page-link="about" href="${p}about.html">About</a>
         <p class="mobile-drawer-label">Insights</p>
@@ -139,7 +163,7 @@ function drawerNavInner(p) {
 
 const NAV_CTA_LABEL = "Request a free tech review";
 // Bump this whenever styles.css / script.js / index3.* change.
-const ASSET_VERSION = "funnel-20261206";
+const ASSET_VERSION = "officetech-20261207b";
 
 const CONTEXT_FIELDS = ["source_page", "service_interest", "cta_id", "proof_id",
   "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "referrer"];
@@ -167,9 +191,11 @@ function enquiryDialog(p, relPath) {
   <dialog class="jora-dialog enquiry-dialog" id="enquiryDialog" aria-labelledby="enquiryDialogTitle">
     <div class="jora-dialog-panel">
       <button type="button" class="jora-dialog-close" data-dialog-close aria-label="Close">${CLOSE_ICON}</button>
-      <p class="eyebrow">Quick question</p>
       <h2 class="jora-dialog-title" id="enquiryDialogTitle" data-enquiry-title>Send us a quick message</h2>
-      <p class="jora-dialog-lead">Three fields, then it is with Josh and Rahul. They will reply with the most useful next step.</p>
+      <div class="reply-from">
+        <span class="reply-from-faces" aria-hidden="true"><img src="${p}josh-256.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><img src="${p}rahul-256.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
+        <p class="jora-dialog-lead">Three fields, then it is with Josh and Rahul. One of them replies by email with the most useful next step.</p>
+      </div>
       <form name="enquiry" method="POST" action="${p}thank-you.html" data-netlify="true" netlify-honeypot="bot-field" class="lead-form lead-form--compact" data-jora-form="enquiry" novalidate>
           <input type="hidden" name="form-name" value="enquiry">
           <p class="form-honeypot" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -217,6 +243,10 @@ ${nextStepsList("          ")}
   </dialog>
   <!-- enquiry-dialog:end -->`;
 }
+// Small trust line under the footer CTA on every page. Only facts the site
+// already states (about.html, business-it-support.html).
+const FOOTER_ICON = `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6"/><path d="M17 14.6c2 .5 3.2 2 3.6 4.4"/></svg>`;
+const FOOTER_TRUST = `<p class="footer-trust">${FOOTER_ICON}<span>Every job is run by Josh and Rahul directly. On-site IT support in Wolverhampton and Wombourne.</span></p>`;
 const BANNER_LABEL = "Local SEO for UK service businesses";
 
 let changedCount = 0;
@@ -250,8 +280,8 @@ for (const relPath of files) {
 
   // 3a. Footer CTA under the brand blurb, matching the header CTA.
   out = out.replace(
-    /(<a class="brand footer-brand"(?:(?!<\/a>)[\s\S])*<\/a>\s*<p>(?:(?!<\/p>)[\s\S])*<\/p>)(\s*<a class="footer-cta"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)?/,
-    (_m, lead) => `${lead}<a class="footer-cta" href="${p}business-tech-review.html" data-cta="footer-cta">${NAV_CTA_LABEL} <span aria-hidden="true">&rarr;</span></a>`
+    /(<a class="brand footer-brand"(?:(?!<\/a>)[\s\S])*<\/a>\s*<p>(?:(?!<\/p>)[\s\S])*<\/p>)(\s*<a class="footer-cta"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)?(\s*<p class="footer-trust">(?:(?!<\/p>)[\s\S])*<\/p>)?/,
+    (_m, lead) => `${lead}<a class="footer-cta" href="${p}business-tech-review.html" data-cta="footer-cta">${NAV_CTA_LABEL} <span aria-hidden="true">&rarr;</span></a>${FOOTER_TRUST}`
   );
 
   // 3c. Cache-buster on the shared stylesheet/scripts.

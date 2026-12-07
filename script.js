@@ -737,6 +737,46 @@
       page: "business-it-support.html",
       pageLabel: "Business IT support"
     },
+    "office-tech": {
+      topic: "office tech",
+      label: "Office tech: meeting rooms, kiosks, sign-in tablets",
+      ask: "Ask about office tech",
+      hint: "Tell us what you want set up, where the office is, and what equipment you already have.",
+      page: "office-tech-solutions.html",
+      pageLabel: "Office tech solutions"
+    },
+    "meeting-rooms": {
+      topic: "meeting room equipment",
+      label: "Meeting room equipment installation",
+      ask: "Ask about a meeting room",
+      hint: "Tell us roughly how big the room is, which meeting platform you use, what is in the room now, and where the office is.",
+      page: "meeting-room-equipment-installation.html",
+      pageLabel: "Meeting room equipment installation"
+    },
+    kiosks: {
+      topic: "kiosk installation",
+      label: "Kiosk installation",
+      ask: "Ask about a kiosk",
+      hint: "Tell us what the kiosk is for, where in the building it will go, and where the site is.",
+      page: "kiosk-installation.html",
+      pageLabel: "Kiosk installation"
+    },
+    "sign-in-tablets": {
+      topic: "sign-in tablets",
+      label: "Sign-in tablets for reception",
+      ask: "Ask about sign-in tablets",
+      hint: "Tell us who signs in (visitors, staff or both), any sign-in app you already use, and where the office is.",
+      page: "sign-in-tablets.html",
+      pageLabel: "Sign-in tablets"
+    },
+    "it-outsourcing": {
+      topic: "office IT outsourcing",
+      label: "Office IT outsourcing (ongoing day-to-day IT)",
+      ask: "Ask about office IT outsourcing",
+      hint: "Tell us roughly how many people and devices you have, and which email and file system you use.",
+      page: "office-it-outsourcing.html",
+      pageLabel: "Office IT outsourcing"
+    },
     "not-sure": {
       topic: "your enquiry",
       label: "Not sure yet",
@@ -759,7 +799,12 @@
     seo: "seo",
     "meta-ads": "meta-ads",
     content: "content",
-    "it-support": "it-support"
+    "it-support": "it-support",
+    "office-tech": "office-tech",
+    "meeting-rooms": "meeting-rooms",
+    kiosks: "kiosks",
+    "sign-in-tablets": "sign-in-tablets",
+    "it-outsourcing": "it-outsourcing"
   };
 
   const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
